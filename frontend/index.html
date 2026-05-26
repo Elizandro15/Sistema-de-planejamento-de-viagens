@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Viagem Planner</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     AUTENTICAÇÃO — Design split com arte cartográfica
+══════════════════════════════════════════════════════════ -->
+<div id="auth-screen">
+
+  <!-- Painel artístico esquerdo -->
+  <div class="auth-art">
+    <div class="auth-art-bg"></div>
+    <!-- Círculos decorativos concêntricos -->
+    <div class="auth-art-circle" style="width:500px;height:500px;top:-100px;left:-200px"></div>
+    <div class="auth-art-circle" style="width:350px;height:350px;top:-25px;left:-125px;border-color:rgba(200,134,26,.5)"></div>
+    <div class="auth-art-circle" style="width:200px;height:200px;top:50px;left:-50px;border-color:rgba(200,134,26,.8)"></div>
+    <!-- Linhas decorativas de meridiano -->
+    <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.06" viewBox="0 0 400 600" preserveAspectRatio="none">
+      <ellipse cx="200" cy="300" rx="80" ry="290" fill="none" stroke="#c8861a" stroke-width="1"/>
+      <ellipse cx="200" cy="300" rx="150" ry="290" fill="none" stroke="#c8861a" stroke-width="1"/>
+      <ellipse cx="200" cy="300" rx="200" ry="290" fill="none" stroke="#c8861a" stroke-width="1"/>
+      <line x1="0" y1="300" x2="400" y2="300" stroke="#c8861a" stroke-width="1"/>
+      <line x1="0" y1="200" x2="400" y2="200" stroke="#c8861a" stroke-width=".5"/>
+      <line x1="0" y1="400" x2="400" y2="400" stroke="#c8861a" stroke-width=".5"/>
+    </svg>
+    <h2>O mundo<br>à espera<br>de ti.</h2>
+    <p>Planeia. Explora. Recorda.</p>
+  </div>
+
+  <!-- Painel do formulário -->
+  <div class="auth-panel">
+    <div class="auth-form-wrap">
+      <div class="auth-logo">
+        <div class="logo-mark">
+          <span>✦</span>
+          Viagem Planner
+        </div>
+        <p style="font-size:13px;color:var(--ink3);margin-top:6px" data-i18n="site_sub">O teu diário de aventuras</p>
+      </div>
+
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-login"    onclick="switchTab('login')"   ><span data-i18n="login">Entrar</span></div>
+        <div class="auth-tab"        id="tab-register" onclick="switchTab('register')"><span data-i18n="register">Registar</span></div>
+      </div>
+
+      <!-- Login -->
+      <div id="form-login">
+        <div class="alert" id="login-alert"></div>
+        <div class="form-group">
+          <label data-i18n="email">Email</label>
+          <input type="email" id="login-email" placeholder="elizandro@viagem.ao" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="form-group">
+          <label data-i18n="password">Senha</label>
+          <input type="password" id="login-pass" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <button class="btn btn-primary btn-full" onclick="doLogin()">
+          <i class="ti ti-arrow-right" aria-hidden="true"></i>
+          <span data-i18n="enter">Entrar</span>
+        </button>
+        <div class="recovery-link mt-1">
+          <a onclick="switchTab('recover')" data-i18n="forgot">Esqueceu a senha?</a>
+        </div>
+        <div class="auth-hint">
+          <strong>Contas demo</strong>
+          elizandro@viagem.ao / 123456<br>
+          admin@viagem.ao / admin123
+        </div>
+      </div>
+
+      <!-- Registar -->
+      <div id="form-register" class="hidden">
+        <div class="alert" id="reg-alert"></div>
+        <div class="form-group">
+          <label data-i18n="fullname">Nome Completo</label>
+          <input type="text" id="reg-name" placeholder="Elizandro Gonçalves">
+        </div>
+        <div class="form-group">
+          <label data-i18n="email">Email</label>
+          <input type="email" id="reg-email" placeholder="utilizador@viagem.ao">
+        </div>
+        <div class="form-group">
+          <label data-i18n="password">Senha</label>
+          <input type="password" id="reg-pass" placeholder="••••••">
+        </div>
+        <div class="form-group">
+          <label data-i18n="role_label">Tipo de Conta</label>
+          <select id="reg-role">
+            <option value="traveler" data-i18n="role_traveler">Viajante</option>
+            <option value="guide"    data-i18n="role_guide">Guia Local</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="doRegister()">
+          <i class="ti ti-user-plus" aria-hidden="true"></i>
+          <span data-i18n="register">Registar</span>
+        </button>
+      </div>
+
+      <!-- Recuperar -->
+      <div id="form-recover" class="hidden">
+        <div class="alert" id="rec-alert"></div>
+        <p style="font-size:13px;color:var(--ink3);margin-bottom:1rem" data-i18n="recover_desc"></p>
+        <div class="form-group">
+          <label data-i18n="email">Email</label>
+          <input type="email" id="rec-email" placeholder="utilizador@viagem.ao">
+        </div>
+        <button class="btn btn-primary btn-full" onclick="doRecover()">
+          <i class="ti ti-mail" aria-hidden="true"></i>
+          <span data-i18n="send">Enviar</span>
+        </button>
+        <div class="recovery-link mt-1">
+          <a onclick="switchTab('login')" data-i18n="back_login">Voltar ao login</a>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:1.5rem">
+        <select class="lang-sel" style="background:var(--sand);border-color:var(--border2);color:var(--ink2)" onchange="setLang(this.value)">
+          <option value="pt">🇦🇴 Português</option>
+          <option value="en">🇬🇧 English</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     APP PRINCIPAL
+══════════════════════════════════════════════════════════ -->
+<div id="app" class="hidden" style="display:flex;flex-direction:column;min-height:100vh">
+
+  <!-- Topbar escura -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="dot"></div>
+      Viagem Planner
+    </div>
+    <div class="topbar-right">
+      <span id="live-clock" style="font-family:var(--mono);font-size:12px;color:rgba(240,235,220,.5)"></span>
+      <select class="lang-sel" onchange="setLang(this.value)">
+        <option value="pt">🇦🇴 PT</option>
+        <option value="en">🇬🇧 EN</option>
+      </select>
+      <button class="icon-btn" onclick="toggleDark()"><i class="ti ti-sun" id="theme-icon"></i></button>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar" id="top-avatar">EG</div>
+        <span class="topbar-name" id="top-name">Elizandro</span>
+      </div>
+      <button class="icon-btn" onclick="doLogout()"><i class="ti ti-logout"></i></button>
+    </div>
+  </div>
+
+  <div class="app-layout">
+
+    <!-- Sidebar com tom de areia -->
+    <div class="sidebar">
+      <div class="nav-section" data-i18n="nav_main" style="margin-top:.5rem">Menu</div>
+      <div class="nav-item active" id="nav-home"  onclick="showPage('home')">
+        <i class="ti ti-home" aria-hidden="true"></i><span data-i18n="nav_home">Início</span>
+      </div>
+      <div class="nav-item" id="nav-trips" onclick="showPage('trips')">
+        <i class="ti ti-map" aria-hidden="true"></i><span data-i18n="nav_trips">As minhas Viagens</span>
+      </div>
+
+      <div class="nav-section admin-only">Admin</div>
+      <div class="nav-item admin-only" id="nav-users" onclick="showPage('users')">
+        <i class="ti ti-users" aria-hidden="true"></i><span data-i18n="users">Utilizadores</span>
+      </div>
+
+      <div class="nav-footer">
+        IPIL · Projecto #03<br>2025 / 2026
+      </div>
+    </div>
+
+    <!-- Conteúdo -->
+    <div class="main-content">
+      <div class="alert" id="global-alert" style="margin:1rem 2rem 0;display:none"></div>
+
+      <!-- ── INÍCIO ── -->
+      <div class="page active" id="page-home" style="padding:2.5rem">
+        <div style="margin-bottom:2rem">
+          <p class="label" data-i18n="welcome">Bem-vindo de volta,</p>
+          <h1 id="welcome-name" style="margin-top:.25rem">Elizandro</h1>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-num" id="st-trips">—</div>
+            <div class="stat-lbl" data-i18n="stat_trips">Viagens</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="st-countries">—</div>
+            <div class="stat-lbl" data-i18n="stat_countries">Países</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" style="font-size:1.4rem" id="st-spent">—</div>
+            <div class="stat-lbl" data-i18n="stat_spent">Total Gasto</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="st-upcoming">—</div>
+            <div class="stat-lbl" data-i18n="stat_upcoming">Em Breve</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+          <h2 style="font-size:1.2rem" data-i18n="my_trips">Viagens Recentes</h2>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('trips')">
+            <span data-i18n="nav_trips">Ver todas</span> <i class="ti ti-arrow-right" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="trips-grid" id="recent-trips"></div>
+      </div>
+
+      <!-- ── VIAGENS ── -->
+      <div class="page" id="page-trips" style="padding:2.5rem">
+        <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between">
+          <div>
+            <h2 data-i18n="my_trips">As minhas Viagens</h2>
+            <p class="sub muted" style="margin-top:.25rem" data-i18n="site_sub">O teu diário de aventuras</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-new-trip')">
+            <i class="ti ti-plus" aria-hidden="true"></i>
+            <span data-i18n="new_trip">Nova Viagem</span>
+          </button>
+        </div>
+        <div class="trips-grid" id="trips-grid">
+          <div class="empty" style="grid-column:1/-1"><i class="ti ti-loader"></i></div>
+        </div>
+      </div>
+
+      <!-- ── DETALHE DA VIAGEM ── -->
+      <div class="page" id="page-trip-detail" style="padding:0">
+        <!-- Header da viagem -->
+        <div style="background:var(--ink);padding:2rem;color:var(--cream)">
+          <button class="btn btn-ghost btn-sm" onclick="showPage('trips')" style="border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.7);margin-bottom:1rem">
+            <i class="ti ti-arrow-left" aria-hidden="true"></i> <span data-i18n="back">Voltar</span>
+          </button>
+          <div style="display:flex;align-items:flex-start;gap:1.5rem">
+            <div id="td-emoji" style="font-size:3.5rem;line-height:1">✈️</div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem">
+                <span id="td-status" class="badge badge-planning"></span>
+              </div>
+              <h1 id="td-title" style="color:var(--cream);font-size:1.8rem;margin-bottom:.25rem"></h1>
+              <p id="td-dest" style="color:rgba(240,235,220,.6);font-size:14px;margin-bottom:.5rem"></p>
+              <p id="td-dates" style="font-family:var(--mono);font-size:12px;color:rgba(240,235,220,.5)"></p>
+            </div>
+            <div style="display:flex;gap:.5rem;flex-shrink:0">
+              <button class="btn btn-ghost btn-sm" onclick="exportCSV()" style="border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.7)">
+                <i class="ti ti-file-text" aria-hidden="true"></i> CSV
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="deleteTrip()">
+                <i class="ti ti-trash" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div style="display:flex;gap:0;margin-top:1.5rem;border-bottom:1px solid rgba(255,255,255,.1)">
+            <div class="trip-tab active" data-tab="overview" onclick="switchTripTab('overview')"
+              style="padding:10px 20px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.6);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s"
+              onmouseover="this.style.color='#fff'" onmouseout="if(!this.classList.contains('active'))this.style.color='rgba(255,255,255,.6)'">
+              <span data-i18n="overview">Resumo</span>
+            </div>
+            <div class="trip-tab" data-tab="itinerary" onclick="switchTripTab('itinerary')"
+              style="padding:10px 20px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.6);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s">
+              <span data-i18n="itinerary">Itinerário</span>
+            </div>
+            <div class="trip-tab" data-tab="expenses" onclick="switchTripTab('expenses')"
+              style="padding:10px 20px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.6);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s">
+              <span data-i18n="expenses">Despesas</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding:2rem">
+
+          <!-- Tab: Resumo -->
+          <div id="tab-overview">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
+              <div class="card">
+                <div class="label" style="margin-bottom:1rem" data-i18n="total_budget">Orçamento</div>
+                <div style="display:flex;flex-direction:column;gap:.5rem">
+                  <div style="display:flex;justify-content:space-between">
+                    <span class="muted" style="font-size:13px" data-i18n="total_budget">Total</span>
+                    <span class="mono" style="font-weight:600" id="ov-budget">—</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between">
+                    <span class="muted" style="font-size:13px" data-i18n="total_spent">Gasto</span>
+                    <span class="mono" style="font-weight:600;color:var(--rust)" id="ov-spent">—</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between">
+                    <span class="muted" style="font-size:13px" data-i18n="remaining">Restante</span>
+                    <span class="mono" style="font-weight:600;color:var(--forest)" id="ov-remaining">—</span>
+                  </div>
+                  <div class="progress-track" style="margin-top:.5rem">
+                    <div class="progress-fill" id="ov-progress" style="width:0%"></div>
+                  </div>
+                  <div style="text-align:right;font-size:11px;color:var(--ink3)" id="ov-pct">0%</div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="label" style="margin-bottom:1rem" data-i18n="itinerary">Progresso</div>
+                <div style="display:flex;flex-direction:column;gap:.5rem">
+                  <div style="display:flex;justify-content:space-between">
+                    <span class="muted" style="font-size:13px">Total de paragens</span>
+                    <span class="mono" style="font-weight:600" id="ov-stops">0</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between">
+                    <span class="muted" style="font-size:13px">Concluídas</span>
+                    <span class="mono" style="font-weight:600;color:var(--forest)" id="ov-done">0</span>
+                  </div>
+                </div>
+                <hr class="divider">
+                <div class="label" style="margin-bottom:.5rem">Notas</div>
+                <p style="font-size:13px;color:var(--ink2);line-height:1.6" id="ov-notes">—</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab: Itinerário -->
+          <div id="tab-itinerary" class="hidden">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+              <button class="btn btn-primary btn-sm" onclick="openModal('modal-stop')">
+                <i class="ti ti-plus" aria-hidden="true"></i> <span data-i18n="add_stop">Adicionar Paragem</span>
+              </button>
+            </div>
+            <div id="itin-content"></div>
+          </div>
+
+          <!-- Tab: Despesas -->
+          <div id="tab-expenses" class="hidden">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+              <button class="btn btn-primary btn-sm" onclick="openModal('modal-expense')">
+                <i class="ti ti-plus" aria-hidden="true"></i> <span data-i18n="add_expense">Adicionar Despesa</span>
+              </button>
+            </div>
+            <div id="exp-content"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── UTILIZADORES ── -->
+      <div class="page" id="page-users" style="padding:2.5rem">
+        <div class="page-header">
+          <h2 data-i18n="users">Utilizadores</h2>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr>
+              <th data-i18n="fullname">Nome</th>
+              <th data-i18n="email">Email</th>
+              <th data-i18n="role_label">Papel</th>
+              <th data-i18n="total_trips">Viagens</th>
+              <th data-i18n="date">Registado</th>
+            </tr></thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /main-content -->
+  </div><!-- /app-layout -->
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAIS
+══════════════════════════════════════════════════════════ -->
+
+<!-- Nova Viagem -->
+<div class="modal-overlay" id="modal-new-trip">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="ti ti-map-plus" style="color:var(--amber)" aria-hidden="true"></i> <span data-i18n="new_trip">Nova Viagem</span></h3>
+      <button class="icon-btn" onclick="closeModal('modal-new-trip')" style="background:var(--sand);border-color:var(--border2);color:var(--ink2)"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="alert" id="nt-alert"></div>
+      <div class="form-group">
+        <label data-i18n="trip_title">Título</label>
+        <input type="text" id="nt-title" placeholder="Ex: Férias em Lisboa">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label data-i18n="destination">Destino</label>
+          <input type="text" id="nt-dest" placeholder="Lisboa">
+        </div>
+        <div class="form-group">
+          <label data-i18n="country">País</label>
+          <input type="text" id="nt-country" placeholder="Portugal">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label data-i18n="start_date">Início</label>
+          <input type="date" id="nt-start">
+        </div>
+        <div class="form-group">
+          <label data-i18n="end_date">Fim</label>
+          <input type="date" id="nt-end">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label data-i18n="budget">Orçamento</label>
+          <input type="number" id="nt-budget" placeholder="0" min="0">
+        </div>
+        <div class="form-group">
+          <label data-i18n="currency">Moeda</label>
+          <select id="nt-currency">
+            <option value="AOA">AOA — Kwanza</option>
+            <option value="EUR">EUR — Euro</option>
+            <option value="USD">USD — Dólar</option>
+            <option value="GBP">GBP — Libra</option>
+            <option value="BRL">BRL — Real</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-i18n="emoji">Ícone</label>
+        <input type="text" id="nt-emoji" placeholder="✈️" maxlength="4">
+      </div>
+      <div class="form-group">
+        <label data-i18n="notes">Notas</label>
+        <textarea id="nt-notes" placeholder="Ideias, links, lembretes..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-new-trip')" data-i18n="cancel">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="createTrip()">
+        <i class="ti ti-check" aria-hidden="true"></i> <span data-i18n="create_trip">Criar Viagem</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Adicionar Paragem -->
+<div class="modal-overlay" id="modal-stop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="ti ti-map-pin" style="color:var(--amber)" aria-hidden="true"></i> <span data-i18n="add_stop">Adicionar Paragem</span></h3>
+      <button class="icon-btn" onclick="closeModal('modal-stop')" style="background:var(--sand);border-color:var(--border2);color:var(--ink2)"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="alert" id="stop-alert"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label data-i18n="stop_title">Título</label>
+          <input type="text" id="s-title" placeholder="Torre de Belém">
+        </div>
+        <div class="form-group">
+          <label data-i18n="day">Dia nº</label>
+          <input type="number" id="s-day" min="1" value="1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label data-i18n="type">Tipo</label>
+          <select id="s-type">
+            <option value="attraction" data-i18n="type_attraction">Atracção</option>
+            <option value="transport"  data-i18n="type_transport">Transporte</option>
+            <option value="hotel"      data-i18n="type_hotel">Alojamento</option>
+            <option value="food"       data-i18n="type_food">Restaurante</option>
+            <option value="activity"   data-i18n="type_activity">Actividade</option>
+            <option value="other"      data-i18n="type_other">Outro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="cost">Custo</label>
+          <input type="number" id="s-cost" min="0" placeholder="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-i18n="location">Local / Endereço</label>
+        <input type="text" id="s-loc" placeholder="Rua do Bacalhau, Lisboa">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Hora início</label>
+          <input type="time" id="s-start">
+        </div>
+        <div class="form-group">
+          <label>Hora fim</label>
+          <input type="time" id="s-end">
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-i18n="notes">Notas</label>
+        <textarea id="s-notes" style="min-height:60px" placeholder="Observações..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-stop')" data-i18n="cancel">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="addStop()">
+        <i class="ti ti-check" aria-hidden="true"></i> <span data-i18n="save">Guardar</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Adicionar Despesa -->
+<div class="modal-overlay" id="modal-expense">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="ti ti-receipt" style="color:var(--amber)" aria-hidden="true"></i> <span data-i18n="add_expense">Adicionar Despesa</span></h3>
+      <button class="icon-btn" onclick="closeModal('modal-expense')" style="background:var(--sand);border-color:var(--border2);color:var(--ink2)"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="alert" id="exp-alert"></div>
+      <div class="form-group">
+        <label data-i18n="description">Descrição</label>
+        <input type="text" id="e-desc" placeholder="Ex: Jantar no restaurante">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label data-i18n="amount">Valor</label>
+          <input type="number" id="e-amt" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label data-i18n="category">Categoria</label>
+          <select id="e-cat">
+            <option value="food"          data-i18n="cat_food">Alimentação</option>
+            <option value="transport"     data-i18n="cat_transport">Transporte</option>
+            <option value="accommodation" data-i18n="cat_accommodation">Alojamento</option>
+            <option value="activities"    data-i18n="cat_activities">Actividades</option>
+            <option value="shopping"      data-i18n="cat_shopping">Compras</option>
+            <option value="other"         data-i18n="cat_other">Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-i18n="date">Data</label>
+        <input type="date" id="e-date">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-expense')" data-i18n="cancel">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="addExpense()">
+        <i class="ti ti-check" aria-hidden="true"></i> <span data-i18n="save">Guardar</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Injectar estilo activo nas tabs da viagem -->
+<style>
+.trip-tab.active{color:#fff!important;border-bottom-color:var(--amber)!important}
+</style>
+
+<script src="js/i18n.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
